@@ -1,0 +1,8 @@
+# gf02: per-gene Cox z in training series vs validation series (all arrays / new arrays only); same code path as the report-only part of gu63
+source(file.path(commandArgs(TRUE)[1],"scripts/lib.R")); suppressMessages(library(survival)); O<-file.path(P,"results/figdata")
+S<-fread(file.path(P,"data/surv.tsv"))[time>0]; Q<-fread(file.path(P,"results/u5b_surv.tsv"))[(is.na(err)|err=="")&rep==1,.(tr,va,ft,fv,end,gpl,papers,cluster)]
+z<-function(X)(X-rowMeans(X))/pmax(apply(X,1,sd),1e-6)
+scr<-function(X,s){m<-residuals(coxph(s~1),type="martingale");r<-as.numeric(cor(X,m));n<-nrow(X);r[is.na(r)]<-0;r*sqrt(n)}
+L<-list();for(i in seq_len(nrow(Q))){r<-Q[i];A<-rd(r$ft);V<-rd(r$fv);p<-setdiff(intersect(rownames(A),rownames(V)),grep("^AFFX",rownames(A),value=TRUE));sa<-S[gse==r$tr&end==r$end];sv<-S[gse==r$va&end==r$end];ga<-intersect(colnames(A)[!is.na(fph[colnames(A)])],sa$gsm);gv<-intersect(colnames(V)[!is.na(fph[colnames(V)])],sv$gsm);A<-A[p,ga];V<-V[p,gv];k<-order(-apply(A,1,var))[1:min(5000,length(p))];A<-t(z(A[k,]));V<-t(z(V[k,]));sa<-sa[match(ga,gsm)];sv<-sv[match(gv,gsm)];ha<-fph[ga];hv<-fph[gv];dup<-hv%in%ha
+ if(sum(!dup)>=20&&sum(sv$event[!dup])>=5){za<-scr(A,Surv(sa$time,sa$event));L[[length(L)+1]]<-data.table(i=i,tr=r$tr,va=r$va,za=za,zv=scr(V,Surv(sv$time,sv$event)),zn=scr(V[!dup,],Surv(sv$time[!dup],sv$event[!dup])))}}
+R<-rbindlist(L);X<-R[,.(all=cor(za,zv),new=cor(za,zn)),by=.(tr,va)];cat("pairs",nrow(X),"mean cor all",mean(X$all),"new",mean(X$new),"genes",nrow(R),"\n");fwrite(R[,.(i,za=round(za,3),zv=round(zv,3),zn=round(zn,3))],file.path(O,"f5d_coxz.tsv"),sep="\t");cat("GF02_DONE\n")

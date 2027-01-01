@@ -1,0 +1,16 @@
+# gu44 U4b: head-to-head on submitter matrices
+source(file.path(commandArgs(TRUE)[1],"scripts/lib.R")); W<-as.integer(commandArgs(TRUE)[2]); suppressMessages({library(doppelgangR);library(Biobase)})
+T<-fread(file.path(P,"results/u4_twin_pairs_papers.tsv"))[papers>=5]; N<-fread(file.path(P,"results/u4_neg_pairs.tsv"))
+ok<-function(a,b){f<-files(a,b);if(is.null(f))return(NULL);f<-f[f1!=f2];f}
+mk<-function(D,cls){L<-list();for(i in seq_len(nrow(D))){f<-ok(D$g1[i],D$g2[i]);if(is.null(f)||!nrow(f))next
+  for(j in seq_len(nrow(f))){g1<-readLines(file.path(P,"data/mat",paste0(f$f1[j],".gsm")));g2<-readLines(file.path(P,"data/mat",paste0(f$f2[j],".gsm")));tw<-sum(!is.na(fph[g1])&fph[g1]%in%fph[g2]&!(g1%in%g2));if((cls=="pos"&&tw>0)||(cls=="neg"&&!any(g1%in%g2))){L[[length(L)+1]]<-data.table(cls=cls,g1=D$g1[i],g2=D$g2[i],f1=f$f1[j],f2=f$f2[j],gpl=f$gpl[j]);break}}};rbindlist(L)}
+A<-mk(T,"pos");B<-mk(N,"neg");set.seed(20261222);A<-A[sort(sample(.N,min(60,.N)))];B<-B[sort(sample(.N,min(60,.N)))];Q<-rbind(A,B);cat("pairs",nrow(A),nrow(B),"\n")
+run<-function(i){r<-Q[i];o<-tryCatch({X<-rd(r$f1);Y<-rd(r$f2);s<-setdiff(colnames(X),colnames(Y));X<-X[,s,drop=FALSE];p<-intersect(rownames(X),rownames(Y));p<-p[!grepl("^AFFX",p)];X<-X[p,];Y<-Y[p,];keep<-apply(X,1,sd)>1e-6&apply(Y,1,sd)>1e-6;X<-X[keep,];Y<-Y[keep,]
+  hx<-fph[colnames(X)];hy<-fph[colnames(Y)];tr<-outer(hx,hy,"==");tr[is.na(tr)]<-FALSE;t0<-proc.time()[3];C<-cor(X,Y);tc<-proc.time()[3]-t0
+  st<-function(H){c(tp=sum(H&tr),fp=sum(H&!tr),fn=sum(!H&tr))}
+  es<-list(A=ExpressionSet(X),B=ExpressionSet(Y));t0<-proc.time()[3];dg<-suppressWarnings(suppressMessages(doppelgangR(es,phenoFinder.args=NULL,smokingGunFinder.args=NULL,cache.dir=NULL,BPPARAM=BiocParallel::SerialParam(),verbose=FALSE)));td<-proc.time()[3]-t0
+  s<-as.data.table(summary(dg));H<-tr;H[]<-FALSE;if(nrow(s)){a<-sub("^[AB]:","",s$sample1);b<-sub("^[AB]:","",s$sample2);sa<-substr(s$sample1,1,1);sb<-substr(s$sample2,1,1);k<-sa!=sb;if(any(k)){u<-ifelse(sa[k]=="A",a[k],b[k]);v<-ifelse(sa[k]=="A",b[k],a[k]);H[cbind(match(u,rownames(H)),match(v,colnames(H)))]<-TRUE}}
+  td1<-st(H);c95<-st(C>=.95);c99<-st(C>=.99);data.table(r,n1=ncol(X),n2=ncol(Y),p=nrow(X),twins=sum(tr),medcor_twin=if(any(tr))median(C[tr])else NA,medcor_other=median(C[!tr]),dg_tp=td1[1],dg_fp=td1[2],dg_fn=td1[3],c95_tp=c95[1],c95_fp=c95[2],c95_fn=c95[3],c99_tp=c99[1],c99_fp=c99[2],c99_fn=c99[3],sec_cor=tc,sec_dg=td,err="")},error=function(e)data.table(r,err=substr(conditionMessage(e),1,200)));cat(i,r$g1,r$g2,o$err,"\n");o}
+R<-rbindlist(mclapply(seq_len(nrow(Q)),run,mc.cores=W,mc.preschedule=FALSE),fill=TRUE);fwrite(R,file.path(P,"results/u4b_h2h.tsv"),sep="\t")
+Z<-R[err==""];print(R[err!="",.N,by=.(cls,err)]);for(m in c("dg","c95","c99")){tp<-sum(Z[[paste0(m,"_tp")]]);f<-sum(Z[[paste0(m,"_fp")]]);fn<-sum(Z[[paste0(m,"_fn")]]);h<-Z[[paste0(m,"_tp")]]+Z[[paste0(m,"_fp")]]>0;cat(m,"sample recall",tp/(tp+fn),"precision",tp/(tp+f),"FP",f,"| pair detect (true hit)",mean(Z[cls=="pos"][[paste0(m,"_tp")]]>0),"pair false alarm",mean(h[Z$cls=="neg"]),"pairs with recall<50%",mean(Z[cls=="pos",get(paste0(m,"_tp"))/twins]<.5),"\n")}
+print(Z[,.(n=.N,sec_dg=median(sec_dg),sec_cor=median(sec_cor),mct=median(medcor_twin,na.rm=TRUE),mco=median(medcor_other)),by=cls]);cat("H2H_DONE\n")

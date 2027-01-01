@@ -1,0 +1,127 @@
+253bd5117b4b973a9b73b6588751f395539a899cc6dba38015cbafbab064c3d2  PREREG_GEOTWIN_UPGRADE_20261220.md
+Sun Dec 20 11:01:14 PM HST 2026
+4fea6d616bd15c41d7d6e76e4a4d3bcc7711008591a7147190aa6141b028a3aa  scripts/gu10_series_tables.py
+0b80cff8524900e961232b0a96d457c7fb61e329ce6bcb993071baf9749f2bc0  scripts/gu11_fetch.py
+22aadb49f6ee6faec5c1f25bce485965cbd4aed3960bb4e66cd030d6e702a2c5  scripts/gu12_paperside.py
+# gu12 implementation note (written before the readout): only papers with SOURCE=MED and a PubMed identifier are counted; a paper by the depositors of a series that is not registered to that series cannot be excluded, which affects numerator and denominator alike.
+337f9097b5b7a468fcc3d2549543eadf26b023495dfc2ff061f88f77d4cb998f  scripts/gu20_ena_key.py
+4b15e6a37a1cc984a2f8c27df1f9c9836145cae9740c626fb1a3d6f6b17cafc8  scripts/gu11c_epmc.py
+# The Europe PMC part of gu11/gu11b retrieved only 0/1000 papers because an error page was taken for the last page; it entered no readout. gu11c repeats the retrieval with the same queries (2026-12-22).
+4a4571d111f1bb80c35807198c92e4fb87f87a056281cbe2e669f2b481ac24ce  scripts/gu20a_load.py
+c98b64c838d531fe8c443f6f92f13c9f064cfa20d2f5dcd86b46f16bc293e9ae  scripts/gu20b_rates.py
+b474a5a37dd2d5c1bcfec0fc34582b055852de43c245a39d9fc979154089b6b3  scripts/gu20c_archs4.py
+# gu20 split into gu20a/b/c to run in parallel; keys and decision rules as registered (2026-12-22, before the readout).
+# epmc_geo_all is one paper short for 2023 (18,668/18,669); the table is only used to label years, so the run proceeds (written before the readout).
+04747db0a91f973f989b02f9439bce8bb9d1801892d717c78110cd5000129855  scripts/gu13_u3_recheck.py
+1f27e42778e689d20141f3d5c985043e4ac8563fef0ea0c36b4e13e153f02080  PREREG_GEOTWIN_A1_20261222.md
+716b28b477e6f23acb95bd5b28019da89e6733441c4638ccf7221012f6f3c128  scripts/gu30b_series.py
+129b84d3bc00f7639d96aa6958a7b2ed5395f9edd915822c284c11b823d37e9f  scripts/gu31_cel.py
+Tue Dec 22 07:48:10 PM HST 2026
+1a59f69bc16ffd3f3bace5d904f402fbe82f99e21e0e8c4809134318d6f82ff0  scripts/gu31_cel.py
+# gu31: only network retries and error logging changed.
+6bfadfda79937d3cf46df31015a747a15179791f4f7dc93e56c6b153f22807d0  scripts/gu31_cel.py
+d46651e9bea1d64aad96a20dba7ae3ebb794cf3b7384b61b16fe2475a8c61f28  scripts/gu20b2_rates.py
+4b706d5fd73f1958d89b03e9b59353c5ea4c5ad874ec41d47248ca4dfe38fdfa  scripts/gu32_a1.py
+b4c0d4bbb02e3064017009de1a1df88990925b8b2ee2446039188bb0ed735878  scripts/gu33_gb.py
+# gu32/gu33 registered before the full a1_fp.jsonl existed.
+57f2067381ca1548f5585d4fde4ed1259549e08f561f37802defaa5b382623b0  scripts/gu31_cel.py
+# gu31: back-off on HTTP 503 added (network layer only); the first full launch wrote about a hundred lines, mostly 503 errors, and was deleted and restarted.
+c8039571c4eb0400e4bf5648b0faed01f69628a6be2fe96bbd2bc4603eb5e3be  scripts/gu35_recheck.py
+420b709096522e04c11468fbd146771b20fa47533728b0bdde4ef82b0020a33b  scripts/gu36_a2.py
+Tue Dec 22 09:53:35 PM HST 2026
+# A2 sampling registered (before reading any full text): the numerator papers of a1_papers.tsv that have a PMCID are sorted by PMID, shuffled with default_rng(20261222) and fetched in order from Europe PMC until 60 papers with full text are reached. Four categories: (1) the two series are used as two data sets and the overlap is not mentioned (training/validation, separate validation in several cohorts, pooling or meta-analysis, sample sizes added up, the same conclusion reported independently in each); (2) the overlap or common origin is pointed out and handled; (3) the expression data are not actually used together (listed only, review, or one of the two merely cited); (4) cannot be judged. A paper is category 1 if any of its twin pairs meets (1). Criterion: category 1 in at least 50% of 60, with category 4 kept in the denominator. Report only: share of category 1 among papers with overlap >= 50%; number of training-to-external-validation papers.
+b2c2ff28b9f3efd256c8364d8e2cd339871e17a7678c1ffc8acd058b967015af  PREREG_GEOTWIN_U4U5_20261222.md
+3c6653a900153f3521901179bbfa17de39d5e37b0145ef6e257446b670772705  scripts/gu39_sel.py
+101ff942feadbfe7924a3b08c24d1d19df3a5ded66a49730f6258696fbfac086  scripts/gu40_matrix.py
+6a278d4970b1e7a7d1616f7eafb6b53e5f96b84139e449dd5ac894e7b48730e2  results/a2_manual60.tsv
+Tue Dec 22 10:26:39 PM HST 2026
+# U4/U5 registered before any series matrix was downloaded.
+a4106abe78da7186e19d595690977d20f7e953c7f7588f2dbf9b4c1f91d2ef99  PREREG_U5_AMEND1.md
+ca40a3359153940f70754e21e30f574f3e9967136a02953c34ef55c76bc39886  scripts/gu41_parse.py
+e1d55a7339adec382592107cb691ee31851cf141aacce6c513b90e0fb845513a  scripts/gu42_declared.py
+Tue Dec 22 10:28:26 PM HST 2026
+c45d4d75f1e4b8b17034a35cdddfdf1af915a8d26d4b2924e23a0207da67e0ce  scripts/gu40h_header.py
+acad68d83c09eeca7c343d985e27a13830ee8a7e4dd31ddff4714c7a9bf8892b  scripts/gu40s_order.py
+0f72bb2af92d336576202c4da1e06ced2d35eb584c5bceabb7d49179ccaa6585  scripts/gu40m_matrix.py
+6bea698c4ad3eab0fec8af607810db12d4e2c8676d9c38b1500a7d9f04da8923  scripts/gu41_parse.py
+Tue Dec 22 10:30:27 PM HST 2026
+# Headers and matrices downloaded in two separate streams; definitions unchanged.
+ffb1c5153fa1774f9b90e61f4166170f7fa67cd7c726f58d8a48775c52e55e80  scripts/gu41_parse.py
+6316d7ea0071fbab45946ef79a9b0ad2a1ed8ba5c103839faa4f3ef6382d8f1a  scripts/gu41b_index.py
+fff8a070cbe8a47289cf5806bdee74663265612f1191911455dfceb06427ac63  scripts/gu43_md5.py
+f6cacaeb73be39f58932691e773ea692f6f1946d71fed9e10df4a58e12b554d8  scripts/lib.R
+fb66a7e69b25b4f07adca0787aa98c0d9c33a45268a14b473726493dba5b7b00  scripts/gu44_h2h.R
+14a386df05060dae955a6374abb1c8f18ddd473bff60055ec5be96a0799b9510  scripts/gu45_null.R
+Tue Dec 22 10:32:46 PM HST 2026
+# U4b/U5a scripts registered before the readout.
+db8e90e0c4352ddc42e10e172ee15df0bdf8780395132830b69f6d51fa671add  scripts/gu47_surv.py
+060e493d16073c0a5602e1d08439280bf2c7f063708dd978065c9a9efde4b072  scripts/gu48_u5b.R
+Tue Dec 22 10:39:25 PM HST 2026
+# U5b label mapping and scripts registered before any model readout; overall survival preferred as endpoint, otherwise a recurrence-type endpoint; at least 40 labelled samples, same platform.
+c55228d344e0f3cd9f480af66cbee7a7984047bec04b025b54ed3fca1a8c527d  scripts/gu47_surv.py
+# GSE14333: DFS_Cens 1 = censored (checked against the event labels of 4 twin series: agreement 1.5% -> 98.5%); corrected before any model was run.
+ace2afc79f0ecb6baf73b560190e2a6ad2d28d01dc9dc80d8b3f521f573d6cc9  scripts/gu41_parse.py
+5b264e8263dffc9a20190e315645e3542e7631c9720a9db52a683cd71ea52eb7  scripts/gu49_chain.sh
+36b07f8961c56b44e969daa2ba3853b3004ad3e2fb51a151b052dd8db2ff43ee  scripts/gu52_null_noscreen.R
+# gu52 = gu45 without univariable screening; 40 directed pairs drawn with seed 20261222; report only (registered in amendment 1).
+Fri Dec 25 09:32:29 PM HST 2026
+39ca17fb40e0046365677849435f5baeecf888901c924eecc7b47ae9e7547053  PREREG_GEOTWIN_PHASE2_20261225.md
+57263815b93a4b5e888fbe7a56d1c2456dd460e814ebd405f0926d82b4ebee69  scripts/gu60_enum.py
+bacff2761b0dd47e9ad97ab1d6e740b3ce98f6660c3fa4962760f338914cd818  scripts/gu61_cel_all.py
+# Second batch (B1-B7) registered; until then only the series accessions had been enumerated.
+3533de66f814815a4cc77d6096566e519eb2cb108f55c1b1c301f506e6bfea3d  scripts/gu62_b1_null.R
+7b67a6db5d502472110b5c8ca3de838aee5054990f7ca1aa6d2fc7e8f5a9d534  scripts/gu63_b1_surv.R
+f2e2d285507c7af1a9b0396452cd07d334c5dba0ba6912c48b43d97d2fb49ef8  scripts/gu64_b23_null.R
+07d8a6b5f467608fd7443778ff5f30c271c829ea200fe862e4f6630d9caf5193  scripts/gu63_b1_surv.R
+# gu63 fix: fread read the all-empty err column as NA, which left the task table empty; no readout had been produced.
+58a7ee968ccbb314d6e2a931f0bc94dec573e85ba31f1c07d22ed57b71078a71  scripts/gu65_cel_full.py
+7ad321ec3ed36f71829448bd104ec152a0b85fe5c4d5e53ff4cdf6346a276db7  scripts/gu66_b6_h2h.R
+2d1ff9d78a5b1e08170cdac4c0e351c4f785f3dad3a29056b4ab82ef39683e75  scripts/gu67_b4.py
+d133e327ec12a883c640bbb07866c6287c51a6712b8c27caab72dde51a7266aa  scripts/gu68_gb2.py
+5ef20ec5a0b89736ed68adba2daa90257b6dede05cdcec0d71208c47b921e38b  PREREG_GEOTWIN_PHASE2_20261225.md
+# B8 added to the registration (formulas not yet extracted, nothing recomputed).
+e438f659e4cd973a0053edd7d99b85a5dae33d932a5986e21ffb5f853b2a93be  scripts/gu69_b4_declared.py
+602eef81af174066534ff29c4f140a8d33fb6b4a3ff92ffeb499276dc5597b17  scripts/gu70_chain.sh
+79791f5632d13f254c399e4c1303583af1330d9b465c78091b285e1c20399c54  tool/geotwin.py
+4b6d4de363fbd086ef4f2fa6ca2d095f892f60883d8417d5f35a656f6dfc5f2f  scripts/gu71_b8.py
+0878e844fcd48981b990eaf711660e966562aa0c05ed7a342bb55ed4bae7f0d7  scripts/gu72_b5.py
+a573acf34f2fe8f3378e06ee46f98dc9f3a9666e7d31e0e8be12a069a8ddde87  scripts/gu71b_b8_brca.py
+8a284bc098ec86a8045c560a60322f804264938debca64393809bbd6a8614735  PREREG_PHASE2_AMEND1.md
+a73d12362283cb93d837a3ee12e05cd7dc3763d3fa0b50ad824d6541570427f2  scripts/gu73_gc_diag.py
+4c664b9bdffe55c222a944e371e49f6f0dc8b77c03460d4167af3b2f519c63e1  scripts/gu67c_b4_cons.py
+1aa3c9d447ba1faaf85466fd34a22dc20ead7b61cabe9bfb3eb6c85462965bed  scripts/gu74_plan_numbers.py
+2568c4f2296c9f0e7633151b9242c7336fcad182575d7b00e28b35a4c4951832  PREREG_GEOTWIN_PHASE3_20261228.md
+a11026a6c719c559c96fbbd0b5fab1bc2c67f901dfe3e5d86e90091930dc88bb  scripts/gu80_matfp.py
+37ed027d25acb049af23b15c831ed3fcbfca35f3c684cb6d5a2bd3d73025ee78  PREREG_PHASE3_ADD_C.md
+286bcaaed74a43b2e189bb4ccae484ac7af8ef1d78637be7e9dd1d409a1b3862  scripts/gu82_epmc_abs.py
+6968bdd50af9b2710bd242d1cfce29a9ed66746c3371dda35d3609eb293c5bbc  scripts/gu81_b9.py
+df1eb42647f5cd72992d4961a6d903539e72765c576e4447975793fe107c94ad  scripts/gu83_c2.py
+dbb26e5861a14d09f27b2736153aa4e15c736ab8191197943302ca3c83c4afc4  scripts/gu84_c1.py
+cc5b9ba192a0c07c221e64a29fbb62a3064b79623b8ae2b7a2e87fa8a91ea90d  PREREG_PHASE3_B10.md
+782ae83f1e37833fe9d2ce42c84b27f5431c3df050db1501d084198bb3463def  scripts/gu86_rawfp.py
+8b04f7747e0fc4a7cf423d70b3b26d3368a787a8e4f116d704fffd934ceeb50b  scripts/gu85_flist.py
+717dd7e54e0ed116cfae41f2ee20997024b1b3a91e3a91248492744cfbeb08ef  PREREG_PHASE3_B10.md
+dccfc572c59c1e543e45c6f98fbe82ca44d753dae05c5edfddfca75016d3358f  scripts/gu86_rawfp.py
+4628c62ff780643d4ecfc90b6cde1ae9ea6e50b5ff2dccbce42ab48d3f7d21f5  scripts/gu87_b10.py
+3dd353b75f3f97cb025f8607892db0d5c21709a1188ab2797eec7c30846c8df2  scripts/gu88_r1.py
+abd21aecfc60e1e2b54152a6cdb1fa2257a82ec207d50555d721362f1a513f13  PREREG_PHASE3_B10.md
+2d98e8663e3513eca1bd73a357a8775583c1bf5cfcf8cdbaf20ee8502951cb24  scripts/gu87_b10.py
+aa3b6713d88f87170705bac547b9caa418dea29fc33347ce15cc40914866dfa7  scripts/gu88_r1.py
+675c3eb4cdbb76774a0f718eeb66f593aeff26189c4bab70142a5c3c3ae4ee12  PREREG_GEOTWIN_PHASE4_20261229.md
+375de7d8064961bf446789fef73ed2e75b050bba9701ebda66abd03c348eaaa5  scripts/gu90_fulltext.py
+89e617e705b03a290783f13b9d05f00346775a3d91b47e3f4004b645c55f1eff  scripts/gu92_c5.py
+96b30c06e5d44a4389c1c82b4cfd635e1b98450fdd29ccf42a124c8e0003fd33  scripts/gu40h_b10.py
+60b6d182fa88af20b5d25b972e3d995bf1cf595e021d6ef266b8f7856b261a51  PREREG_GEOTWIN_PHASE4_20261229.md
+d6a38efc137d9b3de5d3b7265699320a057c75c7f7a1cd35abca607e692d25b3  scripts/gu90_fulltext.py
+b29ade0602aa5467ff0cd8aaeefa73b335dd7eea8d51de6ff3e922ce860b0d57  scripts/gu94_index_raw.py
+f2bc9d8ad2519cf8467a80b1b2cec5c64881488aa0c7ed8d806d1321cab9acc6  scripts/gu93_d1.py
+49c5768fc2f41c7beb7ccb120170c7a7d4dfcc4dfba227be2e8a1cf7a4122a53  scripts/gu95_c4.py
+524f0b0de8adb7edf145dca773ebac68f876c2279807614c1daf6d970d8e9dfd  PREREG_GEOTWIN_PHASE4_20261229.md
+a4a25cbd6786ee1502397bb3d9aca5d3e17c15e23d78ef683fd457b0802dc4fe  scripts/gu95_c4.py
+2dd11056ed5edd6faeb7660f4d05d4048f18d8fb78a84785775b006a3022ef30  PREREG_GEOTWIN_PHASE4_20261229.md
+a1ea94e11c6ddd4b41d392f4cc84eef42d04399bd760f005fa96c741b2dd4bfb  scripts/gu95_c4.py
+b338273bd9dc360d67e96c5fcdf9a7a030239311a9fd496ffd35020830a4ab49  results/c4_extract.jsonl
+85dd583b25cebc33f4ec128be5ec7d4de785581d0fc1834f88f6c22515d5eec3  PREREG_GEOTWIN_PHASE4_20261229.md
+9bf8f334e52740af9eb608913f5c2491569945610d55219338c15981351ee105  results/c4_extract.jsonl
+50a8e071dfd596f5f778ee19e2af50d8fd52e521776f9a45954d8480c15386aa  PREREG_GEOTWIN_PHASE4_20261229.md
+e1661ea3dc31f89ce0a4d28efaf5a39b060003ce217bb0f195ceb0d76755233a  scripts/gu96_c4_post.py
