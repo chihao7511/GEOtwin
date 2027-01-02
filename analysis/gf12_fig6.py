@@ -33,14 +33,14 @@ key = sorted(range(len(us)), key=lambda k: tuple(-pres[:, k])); cat = cat[:, key
 cv.tag(79, 6, "b", "Accessions flagged for removal")
 ax = cv.ax(80, ya, 98, rh * n); ax.imshow(cat, aspect="auto", cmap=ListedColormap(["#FFFFFF", "#C8C8C8", "#4D4D4D", C["dup"]]), vmin=0, vmax=3, interpolation="nearest", rasterized=True); frameless(ax); ax.set_xticks([]); ax.set_yticks([])
 for i in range(1, n): ax.axhline(i - 0.5, color="white", lw=0.3)
-ndrop = int(Mb["drop"].sum()); ax.set_xlabel("%s distinct arrays behind %s accessions, ordered by membership pattern" % (format(len(us), ","), format(len(Mb), ",")), labelpad=2); swatches(80, yb + 6.2, (("#C8C8C8", "in one series"), ("#4D4D4D", "kept, also elsewhere"), (C["dup"], "flagged, %s" % format(ndrop, ","))))
+ndrop = int(Mb["drop"].sum()); ax.set_xlabel("%s distinct arrays behind %s sample records, ordered by membership pattern" % (format(len(us), ","), format(len(Mb), ",")), labelpad=2); swatches(80, yb + 6.2, (("#C8C8C8", "in one series"), ("#4D4D4D", "kept, also elsewhere"), (C["dup"], "flagged, %s" % format(ndrop, ","))))
 print("b distinct arrays", len(us), "accession records", len(Mb), "distinct GSM", Mb.gsm.nunique(), "flagged", ndrop, "cells", np.unique(cat, return_counts=True))
 # ---------- c: index content by submission year
 I = pd.read_csv(FD + "f6c_index.tsv", sep="\t"); I = I[I.y.notna()]; I["y"] = I.y.astype(int); yr = np.arange(2002, 2027); y2 = yb + 15; cv.tag(2, y2, "c", "Fingerprints in the index")
 ax = cv.ax(14, y2 + 5, 46, 27); bot = np.zeros(len(yr))
 for k, lab in (("affy", "Affymetrix CEL"), ("raw", "other array raw files"), ("rnaseq", "RNA-seq counts")):
     v = np.array([I[(I.kind == k) & (I.y == y)].n.sum() for y in yr]) / 1e3; ax.bar(yr, v, bottom=bot, color=KC[k], width=0.85, lw=0); bot += v
-ax.set_xlim(2001.3, 2026.7); ax.set_xticks([2005, 2015, 2025]); ax.set_ylabel("Samples (thousands)"); ax.set_xlabel("Submission year"); tot = I.groupby("kind").n.sum()
+ax.set_xlim(2001.3, 2026.7); ax.set_xticks([2005, 2015, 2025]); ax.set_ylabel("Samples (thousands)"); ax.set_xlabel("Release year"); import sqlite3 as _sq; tot = pd.read_sql("select kind, count(*) n from fp group by kind", _sq.connect(P + "tool/geotwin.sqlite")).set_index("kind").n
 for q, (k, lab) in enumerate((("affy", "Affymetrix CEL"), ("raw", "Other array raw files"), ("rnaseq", "RNA-seq counts"))): ax.text(0.03, 0.97 - 0.12 * q, "■", color=KC[k], transform=ax.transAxes, va="top", fontsize=SM); ax.text(0.10, 0.97 - 0.12 * q, "%s, %s" % (lab, format(int(tot[k]), ",")), transform=ax.transAxes, va="top", fontsize=SM)
 print("c", tot.to_dict(), "years", I.y.min(), I.y.max())
 # ---------- d: replay of every paper through the check
@@ -50,7 +50,7 @@ M60 = pd.read_csv(R + "a2_manual60.tsv", sep="\t", dtype={"pmid": str}).merge(Rr
 cm_ = np.array([[(Rr.tool & Rr.ref).sum(), (Rr.tool & ~Rr.ref).sum()], [(~Rr.tool & Rr.ref).sum(), (~Rr.tool & ~Rr.ref).sum()]]); a2 = cv.ax(121, y2 + 9, 16, 10); a2.imshow(np.log10(cm_ + 1), cmap=SEQ_B, vmin=0, vmax=6, aspect="auto"); frameless(a2); a2.set_xticks([0, 1]); a2.set_xticklabels(["yes", "no"]); a2.set_yticks([0, 1]); a2.set_yticklabels(["yes", "no"]); a2.xaxis.tick_top(); a2.tick_params(length=0); a2.set_ylabel("Tool"); a2.set_title("Analysis", fontsize=BASE, pad=9)
 for i in range(2):
     for j in range(2): a2.text(j, i, format(int(cm_[i, j]), ","), ha="center", va="center", fontsize=SM, color="white" if cm_[i, j] > 3000 else "black")
-cv.text(113, y2 + 24, "%.2f ms per paper (median)\n%d of 60 hand-read papers\nwithin 0.05 of the record" % (Rr.ms.median(), ((M60.tool_ov - M60.max_ov.clip(upper=1)).abs() <= 0.05).sum()), fontsize=SM, va="top", linespacing=1.15)
+cv.text(113, y2 + 24, "%.2f ms per paper (median)\n%d papers read in full text,\nlargest difference %.3f" % (Rr.ms.median(), len(M60), (M60.tool_ov - M60.max_ov.clip(upper=1)).abs().max()), fontsize=SM, va="top", linespacing=1.15)
 print("d", cm_.tolist(), "flagged by either", len(fl), "|diff|>0.05 among both: %d" % ((fl.tool_ov - fl.ref_ov).abs() > 0.05).sum(), "manual n", len(M60), "max abs diff %.3f" % (M60.tool_ov - M60.max_ov.clip(upper=1)).abs().max())
 # ---------- e: query time
 GB = [(2, 2, "2"), (3, 3, "3"), (4, 4, "4"), (5, 9, "5–9"), (10, 19, "10–19"), (20, 10 ** 6, "≥20")]; cv.tag(142, y2, "e", "Query time"); ax = cv.ax(155, y2 + 5, 22, 27); grid = np.linspace(-1.6, 4.8, 300); grp = [np.log10(Rr[(Rr.n >= a) & (Rr.n <= b)].ms.values) for a, b, _ in GB]

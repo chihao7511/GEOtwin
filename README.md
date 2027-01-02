@@ -37,7 +37,7 @@ GSE14333  GSE17537  290  55   0                0                             0.0
 
 `shared_same_GSM` counts samples listed in both series under one accession, as in a SuperSeries and its sub-series. `identical_data_different_GSM` counts arrays whose raw file is the same although the accessions differ; these cannot be seen by comparing accession numbers. `overlap_of_smaller` is the sum of the two divided by the size of the smaller series. Here 172 of the 177 arrays of GSE17536 are arrays of GSE14333 under new accessions. The query takes a fraction of a second.
 
-With `--out PREFIX` three files are written: `PREFIX.pairs.tsv` (the table above), `PREFIX.samples.tsv` (every pair of accessions that carry the same file) and `PREFIX.drop.tsv` (the accessions to remove so that each array is kept once, in the series submitted first).
+With `--out PREFIX` three files are written: `PREFIX.pairs.tsv` (the table above), `PREFIX.samples.tsv` (every pair of accessions that carry the same file) and `PREFIX.drop.tsv` (the accessions to remove so that each array is kept once, in the series released first).
 
 ### Find every series that shares arrays with one series
 
@@ -72,7 +72,7 @@ The index also holds two further kinds of fingerprint, which `check` and `partne
 | Other array raw files | 90,787 | array series without CEL files cited by validation-type papers |
 | RNA-seq counts | 734,197 | bulk human samples in ARCHS4 |
 
-The index links these samples to 58,182 series and stores the submission date, platform and title of each series. Series submitted after December 2026 are not in it; `check` says so on standard error when a queried series is absent or when fewer than 80% of its samples have a fingerprint.
+The index links these samples to 58,182 series and stores the public release date, platform and title of each series. Series released after December 2026 are not in it; `check` says so on standard error when a queried series is absent or when fewer than 80% of its samples have a fingerprint.
 
 ## Repository layout
 

@@ -35,7 +35,7 @@ def panel2d(x, y, w, h, S, cmap, rate=None, ylabel=True, cbx=None):
     if rate is not None:
         a0 = cv.ax(x, y, w, 6); a0.bar(np.arange(24), [100 * r for r in rate], color="#4D4D4D", width=0.8, lw=0); a0.set_xlim(-0.5, 23.5); a0.set_xticks([]); a0.set_ylim(0, 32); a0.set_yticks([0, 30]); a0.set_ylabel("Arrays\n(%)", rotation=0, ha="right", va="center", labelpad=3, linespacing=1.0); y += 7.2; h -= 7.2
     ax = cv.ax(x, y, w, h); im = ax.imshow(H, aspect="auto", origin="lower", cmap=bad(cmap, "#FFFFFF"), norm=LogNorm(1, np.nanmax(H)), interpolation="nearest"); ax.set_xticks([2, 7, 12, 17, 22]); ax.set_xticklabels(["2005", "2010", "2015", "2020", "2025"]); ax.set_yticks([0, 1, 5.5, 10]); ax.set_yticklabels(["0", ">0", "50", "100"] if ylabel else [])
-    ax.axhline(0.5, color="black", lw=0.3); ax.set_xlabel("Submission year"); [s.set_visible(True) for s in ax.spines.values()]; [s.set_linewidth(0.4) for s in ax.spines.values()]
+    ax.axhline(0.5, color="black", lw=0.3); ax.set_xlabel("Release year"); [s.set_visible(True) for s in ax.spines.values()]; [s.set_linewidth(0.4) for s in ax.spines.values()]
     if ylabel: ax.set_ylabel("Arrays with a copy\nelsewhere (%)", linespacing=1.05)
     return ax, im, y + h
 cv.tag(2, 52, "b", "Share of arrays with a copy elsewhere, per series")
@@ -54,7 +54,7 @@ for b in range(5):
 ax.set_xticks(range(5)); ax.set_xticklabels(NL); ax.set_xlim(-0.55, 4.6); ax.set_ylim(-0.02, 1.04); ax.set_yticks([0, .25, .5, .75, 1]); ax.set_yticklabels(["0", "25", "50", "75", "100"]); ax.set_xlabel("Arrays shared by the two series"); ax.set_ylabel("Overlap, share of the smaller series (%)")
 swatches(76, 107, ((C["decl"], "declared in GEO"), (C["undecl"], "not declared"))); print("c pairs", len(A), "per bin", A.groupby("nb").size().tolist(), "ov>=.5", int((A.ov >= .5).sum()), "ov>=.9", int((A.ov >= .9).sum()))
 # ---------- d: submission years of the two series
-cv.tag(128, 52, "d", "Submission years of the two series")
+cv.tag(128, 52, "d", "Release years of the two series")
 Hy = np.zeros((24, 24)); ya = np.minimum(A.y1, A.y2).clip(2003, 2026) - 2003; yb2 = np.maximum(A.y1, A.y2).clip(2003, 2026) - 2003
 for i, j in zip(ya, yb2): Hy[i, j] += 1
 Hy[Hy == 0] = np.nan; ax = cv.ax(138, 57, 39, 39); im = ax.imshow(Hy, aspect="equal", origin="lower", cmap=bad(SEQ_P, "#FFFFFF"), norm=LogNorm(1, np.nanmax(Hy)), interpolation="nearest"); [s.set_visible(True) for s in ax.spines.values()]; [s.set_linewidth(0.4) for s in ax.spines.values()]

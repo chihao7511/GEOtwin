@@ -60,7 +60,11 @@ C1 = pd.read_csv(R + "c1_papers.tsv", sep="\t", dtype={"pmid": str}); c1 = C1[C1
 TL = ["No twin pair", "Overlap <50%", "50–90%", "≥90%"]; ax = cv.ax(24, y4 + 5, 30, 24); grid = np.linspace(0.45, 1.02, 300); grp = [c1[c1.tier == t].amax.values for t in range(4)]; ridge(ax, grp[::-1], ["#D0D0D0", "#FDBB84", "#EF6548", "#B30000"][::-1], grid, height=1.3, bw=0.02, alpha=0.9, q=True)
 ax.set_yticks(range(4)); ax.set_yticklabels(["%s · %s" % (t, format(len(g_), ",")) for t, g_ in zip(TL, grp)][::-1]); ax.set_ylim(-0.3, 4.6); ax.set_xlim(0.5, 1.01); ax.set_xticks([0.5, 0.75, 1]); ax.set_xlabel("Largest value in the abstract"); ax.tick_params(axis="y", length=0); ax.spines["left"].set_visible(False); print("g n", len(c1), [(t, len(g_), "%.3f" % np.median(g_)) for t, g_ in zip(TL, grp)])
 # ---------- h: matrix-value fingerprints on Affymetrix series
-T0 = rd_("a1_twin_series_pairs.tsv"); Mx = rd_("b9_affy_matrix_pairs.tsv"); ms = set(map(frozenset, zip(Mx.g1, Mx.g2))); T0["rec"] = [frozenset(z) in ms for z in zip(T0.g1, T0.g2)]; T0["ob"] = np.minimum((T0.ov * 5).astype(int), 4); cv.tag(62, y4, "h", "Recovery by matrix-value fingerprints")
+T0 = rd_("a1_twin_series_pairs.tsv"); Mx = rd_("b9_affy_matrix_pairs.tsv"); ms = set(map(frozenset, zip(Mx.g1, Mx.g2))); SAm = set()
+for l_ in open(D + "b9_matfp_affy.jsonl"):
+    x_ = json.loads(l_)
+    if "blocks" in x_ and any(h for _, hs in x_["blocks"] for h in hs): SAm.add(x_["gse"])
+T0 = T0[[(a in SAm) and (b in SAm) for a, b in zip(T0.g1, T0.g2)]].copy(); T0["rec"] = [frozenset(z) in ms for z in zip(T0.g1, T0.g2)]; T0["ob"] = np.minimum((T0.ov * 5).astype(int), 4); cv.tag(62, y4, "h", "Recovery by matrix-value fingerprints")
 ax = cv.ax(73, y4 + 5, 33, 24); g_ = T0.groupby("ob").rec.agg(["sum", "size"]); ax.bar(g_.index, g_["size"] - g_["sum"], bottom=g_["sum"], color="#D0D0D0", width=0.8, lw=0); ax.bar(g_.index, g_["sum"], color="#08519C", width=0.8, lw=0); ax.set_xticks(range(5)); ax.set_xticklabels(["<20", "20–40", "40–60", "60–80", "≥80"], fontsize=SM); ax.set_xlabel("Overlap by CEL fingerprint (%)"); ax.set_ylabel("Series pairs"); ax.set_ylim(0, 1.2 * g_["size"].max())
 ax.text(0.5, 0.96, "%d of %d recovered" % (T0.rec.sum(), len(T0)), transform=ax.transAxes, va="top", ha="center", fontsize=SM); print("h", int(T0.rec.sum()), len(T0), g_.to_dict())
 # ---------- i: within-series identical fingerprints by file type, other arrays
